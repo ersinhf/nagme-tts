@@ -12,10 +12,10 @@ Nağme sıfırdan, yapay sesle eğitilmiş küçük bir Türkçe metin okuma mod
 | Eğitim verisi | 11,86 saat, 15.620 cümle |
 | Hız | Tek işlemci çekirdeğinde gerçek zamanın yaklaşık 6 katı (kendi ölçümümüz) |
 
-**[Tarayıcıda deneyin](https://ersinhf.github.io/nagme-tts/)** (ilk açılışta yaklaşık 29 MB indirir, yazdığınız metin cihazınızdan çıkmaz)
+**[Tarayıcıda deneyin](https://ersinhf.github.io/nagme-tts/)** (ilk açılışta yaklaşık 29 MB indirir, yazdığınız metin cihazınızdan çıkmaz) · [Model (Hugging Face)](https://huggingface.co/ersinhf/nagme-tts)
 
 ## Çalıştırma
-Model dosyası (`nagme-v1.1.pt`) yakında Hugging Face'te olacak, adresi buraya eklenecek.
+Model dosyası Hugging Face'te: [ersinhf/nagme-tts](https://huggingface.co/ersinhf/nagme-tts). [`nagme-v1.1.pt`](https://huggingface.co/ersinhf/nagme-tts/resolve/main/nagme-v1.1.pt) dosyasını indirip bu klasöre koyun, sonra:
 
 ```bash
 pip install -r requirements.txt
