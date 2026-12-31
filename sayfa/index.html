@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Nağme</title>
+<meta name="description" content="Nağme: küçük bir Türkçe metin okuma (TTS) modelinin deneme sayfası. Bir metin yazılır ya da örnek seçilir, model onu tarayıcının içinde okur. Tek bir metin kutusu, Oku düğmesi ve tıklanabilen ince bir ses çizgisi vardır; hız, perde ve tonlama Ayarlar bölümündedir.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121316);--ink:light-dark(#16181d,#f0f1f4);--soft:light-dark(#5c616c,#a4a9b5);--line:light-dark(#d5d8de,#363a43);--mavi:light-dark(#1f45c4,#8ea8ff);--ust:light-dark(#fff,#0f1430);--dug:light-dark(#f3f5fa,#1d2027);--sonuk:light-dark(#b4bccf,#4c5367)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:clamp(24px,11vh,112px) 16px 48px}
+.kutu{border:1px solid var(--line);border-radius:16px}.kutu:focus-within{border-color:var(--mavi)}
+textarea{display:block;width:100%;min-height:150px;max-height:50vh;field-sizing:content;padding:20px 20px 12px;border:0;outline:0;background:none;color:inherit;font:400 19px/1.55 Onest,system-ui,sans-serif;resize:none}
+.cal{display:flex;gap:16px;align-items:center;padding:12px 16px 16px 20px}
+button{font:inherit;color:inherit;cursor:pointer}
+#oku{flex:none;width:104px;height:48px;border:0;border-radius:24px;background:var(--mavi);color:var(--ust);font-weight:600}#oku:disabled{opacity:.4;cursor:default}
+#ses{flex:1;height:48px;cursor:pointer;touch-action:pan-y;border-radius:6px}#ses canvas{color:var(--sonuk);display:block;width:100%;height:48px}
+#sure{flex:none;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+#durum{flex:1;color:var(--soft);font-size:14px}#cubuk{height:4px;margin-top:6px;border-radius:2px;overflow:hidden;background:var(--line)}#cubuk i{display:block;height:100%;width:0;background:var(--mavi)}
+.ornek{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.ornek button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--dug);font-size:15px;font-weight:500}.ornek button:hover{border-color:var(--mavi);color:var(--mavi)}.ornek button:active{transform:scale(.97)}
+.ornek button[aria-pressed=true]{background:var(--mavi);border-color:var(--mavi);color:var(--ust)}
+details{margin:20px 20px 0;border-top:1px solid var(--line)}summary{padding:14px 0;min-height:44px;cursor:pointer;color:var(--soft);font-size:15px;width:max-content}summary:hover{color:var(--mavi)}
+.ayar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px 28px}
+label{display:block;font-size:15px}label output{float:right;color:var(--soft);font-variant-numeric:tabular-nums}
+input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--mavi);cursor:pointer}
+#okunus{margin:16px 20px 0;color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--mavi);outline-offset:3px}textarea:focus-visible{outline:0}
+@media(max-width:480px){.cal{gap:12px;padding:10px 14px 14px}#oku{width:92px}textarea{padding:16px 16px 10px;font-size:18px}details,#okunus{margin-inline:16px}}
+</style></head><body><main>
+<div class="kutu">
+<textarea id="metin" aria-label="Okunacak metin" placeholder="Bir şeyler yazın" maxlength="6000" spellcheck="false">Merhaba! Ben Nağme, sıfırdan eğitilmiş küçük bir Türkçe ses modeliyim. Bugün bana ne okutmak istersiniz?</textarea>
+<div class="cal"><button id="oku" disabled>Oku</button>
+<div id="durum" role="status"><span id="dyazi">Model indiriliyor</span><div id="cubuk"><i></i></div></div>
+<div id="ses" hidden tabindex="0" role="slider" aria-label="Sesin neresinde" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><canvas id="tuval"></canvas></div><span id="sure" hidden></span></div>
+</div>
+<div class="ornek" id="ornek" role="group" aria-label="Örnek metinler"></div>
+<details><summary>Ayarlar</summary><div class="ayar">
+<label for="hiz">Hız<output id="hizo"></output><input type="range" id="hiz" min="0.7" max="1.5" step="0.05" value="1"></label>
+<label for="perde">Perde<output id="perdeo"></output><input type="range" id="perde" min="-4" max="4" step="0.5" value="0"></label>
+<label for="ezgi">Tonlama<output id="ezgio"></output><input type="range" id="ezgi" min="0.4" max="1.8" step="0.1" value="1"></label>
+</div></details>
+<p id="okunus" hidden></p>
+</main>
+<script type="module">
+const $ = i => document.getElementById(i), SR = 24000, say = (x, b = 1) => x.toLocaleString("tr-TR", { minimumFractionDigits: b, maximumFractionDigits: b });
+const ORNEK = [["Günlük", "Cumartesi sabahı erkenden kalktım, cam kenarına oturup yağmuru izledim. Sonra kendime koca bir bardak çay koydum."], ["Soru ve ünlem", "Yarın akşam bize geliyor musun? Gelirken ekmek al, olur mu? Aa, neredeyse unutuyordum! Annem de seni çok özlemiş."], ["Sayılar", "Toplantı 14.30'da başlayacak. Bilet fiyatı 1.250 TL, öğrencilere %20 indirim var. Son başvuru 15.03.2027."], ["Masal", "Bir varmış, bir yokmuş. Dağların ardındaki küçük köyde, yıldızlarla konuşan bir çocuk yaşarmış. Her gece pencereyi açar, gökyüzüne iyi geceler dermiş."], ["Tekerleme", "Şu köşe yaz köşesi, şu köşe kış köşesi, ortada su şişesi. Bir berber bir berbere, gel beraber bir berber dükkânı açalım demiş."],
+  ["Haber", "Meteoroloji uyardı: Hafta sonu kuzey bölgelerinde kuvvetli yağış bekleniyor. Yetkililer, sürücülerin dikkatli olmasını istedi."],
+  ["Tarif", "Önce soğanları ince ince doğrayın. 2 yemek kaşığı zeytinyağında, kısık ateşte 5 dk kavurun. Sonra 1/2 su bardağı bulguru ekleyip karıştırın."],
+  ["Fatura", "Elektriğin birim fiyatı 3,30 TL/kWh oldu. Bu ay 210 kWh harcadınız. Ödemeniz gereken tutar 693 TL, son ödeme tarihi 15.01.2027."],
+  ["Yol tarifi", "200 m sonra sağa dönün. Ardından 1,5 km düz devam edin. Hedefiniz sol tarafta kalacak."],
+  ["Şiirsel", "Akşam olur, deniz susar. Bir martı geçer usulca, kanadında günün son ışığı. Ben kıyıda beklerim, rüzgâr adını söyler."],
+  ["Tarih", "II. Mehmet, İstanbul'u 29.05.1453'te fethetti. XV. yüzyılın en önemli olaylarından biri buydu."],
+  ["Telefon mesajı", "Merhaba, ben Elif. Şu an telefona bakamıyorum. Lütfen adınızı ve numaranızı bırakın, size en kısa sürede döneceğim."],
+  ["Fıkra", "Hoca'ya sormuşlar: Dünyanın ortası neresi? Hoca bastonunu yere vurmuş: İşte tam burası! İnanmayan ölçsün."],
+  ["Hava durumu", "Yarın sabah sıcaklık -3°C'ye kadar düşecek. Öğleden sonra güneş açacak, rüzgârın hızı 40 km/s olacak."]];
+let parca = [], no = 0, uretiyor = false, imza = "", ctx = null, calan = [], caliyor = false, bekle = null, kare = 0, hazir = false, bozuk = false, konum = 0;
+const ayar = () => ({ hiz: +$("hiz").value, perde: +$("perde").value, ezgi: +$("ezgi").value });
+const istek = () => JSON.stringify([$("metin").value, ayar()]), uzun = p => p.ses.length / SR, toplam = () => parca.reduce((a, p) => a + uzun(p), 0), once = i => parca.slice(0, i).reduce((a, p) => a + uzun(p), 0);
+const saat = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+// --- ses çizgisi: bütün ses kutuya sığar, okunan yer renklenir
+let cubuklar = [];
+function olc() {                                                                    // çubuk yükseklikleri: yalnızca ses ya da genişlik değişince
+  const W = $("ses").clientWidth, T = toplam(), n = Math.floor(W / 4); cubuklar = []; if (!T || !n) return ciz();
+  const top = Math.max(.1, ...parca.map(p => p.tepe)), hepsi = Math.floor(T * SR); let i = 0, o = 0;
+  for (let b = 0; b < n; b++) { const son = Math.floor((b + 1) * hepsi / n); let q = 0; for (let j = Math.floor(b * hepsi / n); j < son; j += 4) { while (i < parca.length - 1 && j - o >= parca[i].ses.length) o += parca[i++].ses.length; q = Math.max(q, Math.abs(parca[i].ses[j - o] || 0)); } cubuklar.push(q / top); }
+  ciz();
+}
+function ciz() {
+  const t = $("tuval"), W = $("ses").clientWidth, H = 48, d = Math.min(2, devicePixelRatio || 1), T = toplam(); if (t.width !== Math.round(W * d)) { t.width = Math.round(W * d); t.height = H * d; }
+  const c = t.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H);
+  const dolu = getComputedStyle($("oku")).backgroundColor, bos = getComputedStyle($("tuval")).color, yer = T ? konum / T * cubuklar.length : 0;
+  cubuklar.forEach((h, i) => { const y = Math.max(1.5, h * 21); c.fillStyle = i < yer ? dolu : bos; c.fillRect(i * 4, H / 2 - y, 2.5, 2 * y); });
+  $("sure").textContent = caliyor || konum ? `${saat(konum)} / ${saat(Math.ceil(T))}` : saat(Math.ceil(T)); const s = $("ses"); s.setAttribute("aria-valuemax", T.toFixed(1)); s.setAttribute("aria-valuenow", konum.toFixed(1)); s.setAttribute("aria-valuetext", `${say(konum)} / ${say(T)} saniye`);
+}
+new ResizeObserver(() => olc()).observe($("ses")); new MutationObserver(ciz).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ciz);
+
+// --- çalma: cümleler hazır oldukça arka arkaya sıraya girer
+function sustur() { for (const c of calan) { c.k.onended = null; try { c.k.stop(); } catch {} } calan = []; }
+function sirala(i, bas = 0) {                                                       // i. cümleyi, varsa ardındakileri sıraya koy
+  for (; i < parca.length; i++, bas = 0) {
+    const p = parca[i], y = p.ses, b = ctx.createBuffer(1, y.length, SR), z = Math.min(1, .97 / p.tepe), k = ctx.createBufferSource(), v = b.getChannelData(0); for (let j = 0; j < y.length; j++) v[j] = y[j] * z;
+    const son = calan.at(-1), t = Math.max(ctx.currentTime + .04, son ? son.t + son.sn + .12 : 0); k.buffer = b; k.connect(ctx.destination); k.start(t, bas);
+    const c = { k, i, bas, t, sn: y.length / SR - bas }; calan.push(c); k.onended = () => { if (calan.at(-1) === c && c.i === parca.length - 1) { if (uretiyor) return; dur(true); } };
+  }
+  bekle = null;
+}
+function cal(i = 0, bas = 0) { sustur(); caliyor = true; ctx.resume(); konum = once(i) + bas; if (i < parca.length) sirala(i, bas); else bekle = i; dugme(); cancelAnimationFrame(kare); kare = requestAnimationFrame(izle); }
+function dur(sonda) { sustur(); caliyor = false; bekle = null; cancelAnimationFrame(kare); if (sonda) konum = 0; dugme(); ciz(); }
+function izle() {
+  if (!caliyor) return; const n = ctx.currentTime; let s = null; for (const c of calan) if (n >= c.t) s = c;
+  if (s) { konum = once(s.i) + s.bas + Math.min(n - s.t, s.sn); ciz(); } kare = requestAnimationFrame(izle);
+}
+function atla(sn) { if (!parca.length) return; baglam(); sn = Math.min(Math.max(0, sn), toplam() - .05); let i = 0; while (i < parca.length - 1 && sn >= uzun(parca[i])) sn -= uzun(parca[i++]); cal(i, Math.min(sn, uzun(parca[i]) - .01)); }
+$("ses").addEventListener("click", e => atla((e.clientX - $("ses").getBoundingClientRect().left) / $("ses").clientWidth * toplam()));
+$("ses").addEventListener("keydown", e => { const k = { ArrowRight: konum + 1, ArrowLeft: konum - 1, Home: 0 }[e.key]; if (k !== undefined) { e.preventDefault(); atla(k); } });
+function baglam() { ctx ??= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); }
+
+// --- arayüz
+function dugme() { $("oku").textContent = caliyor ? "Durdur" : "Oku"; $("oku").disabled = !hazir; }
+function mesaj(y) { $("dyazi").textContent = y; $("cubuk").hidden = true; $("durum").hidden = false; $("ses").hidden = $("sure").hidden = true; }
+function uret() { imza = istek(); no++; parca = []; konum = 0; uretiyor = true; mesaj("Hazırlanıyor"); dugme(); gonder({ tur: "oku", no, metin: $("metin").value, ayar: ayar() }); }
+function oku() { if (!hazir) return; baglam(); if (caliyor) return dur(true); if (imza !== istek()) { sustur(); uret(); } cal(0); }
+function hata(y) { bozuk = true; hazir = false; dugme(); mesaj("Model açılamadı: " + y); }
+function gelen(m) {
+  if (bozuk) return;
+  if (m.tur === "iniyor") { $("cubuk").firstChild.style.width = 100 * m.inen / m.top + "%"; $("dyazi").textContent = `Model indiriliyor: ${Math.round(m.inen / 1e6)} / ${Math.round(m.top / 1e6)} MB`; }
+  else if (m.tur === "kuruluyor") $("dyazi").textContent = "Model hazırlanıyor";
+  else if (m.tur === "hazir") { hazir = true; dugme(); uret(); }
+  else if (m.tur === "hata") hata(m.yazi);
+  else if (m.no !== no) return;
+  else if (m.tur === "basladi") {
+    const f = m.okunus.replace(/\s+/g, " ").trim() !== $("metin").value.replace(/\s+/g, " ").trim(); $("okunus").hidden = !f || !m.adet; $("okunus").textContent = "Okunuşu: " + m.okunus;
+    if (!m.adet) { uretiyor = false; dur(true); mesaj("Önce birkaç sözcük yazın."); }
+  } else if (m.tur === "parca") {
+    const p = { ses: m.ses, tepe: 1e-3 }; for (const x of p.ses) if (Math.abs(x) > p.tepe) p.tepe = Math.abs(x);
+    parca.push(p); $("durum").hidden = true; $("ses").hidden = $("sure").hidden = false; olc(); if (caliyor && (bekle !== null || calan.length)) sirala(parca.length - 1);
+  } else if (m.tur === "bitti") { uretiyor = false; document.body.dataset.bitti = no; if (caliyor && calan.length && ctx.currentTime > calan.at(-1).t + calan.at(-1).sn) dur(true); }
+}
+$("oku").onclick = oku;
+$("metin").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (caliyor) dur(); oku(); } });
+$("ornek").replaceChildren(...ORNEK.map(([ad, t]) => { const b = document.createElement("button"); b.textContent = ad; b.onclick = () => { $("metin").value = t; sakla(); if (caliyor) dur(); oku(); }; return b; }));
+function secili() { [...$("ornek").children].forEach((b, i) => b.setAttribute("aria-pressed", ORNEK[i][1] === $("metin").value)); }
+const yaz = () => { $("hizo").textContent = say(+$("hiz").value, 2) + " kat"; const p = +$("perde").value; $("perdeo").textContent = p ? `${p > 0 ? "+" : "−"}${say(Math.abs(p))} yarım ses` : "doğal"; const e = +$("ezgi").value; $("ezgio").textContent = e === 1 ? "doğal" : say(e) + " kat"; };
+for (const i of ["hiz", "perde", "ezgi"]) { $(i).addEventListener("input", () => { yaz(); sakla(); }); $(i).addEventListener("change", () => { if (caliyor) { dur(); oku(); } }); }
+$("metin").addEventListener("input", () => sakla());
+// --- yazılanı hatırla
+const durumum = () => ({ metin: $("metin").value, ...ayar() }), sakla = () => { secili(); try { localStorage.setItem("nagme", JSON.stringify(durumum())); } catch {} };
+const geri = d => { if (!d || typeof d.metin !== "string") return; if (d.metin !== "Merhaba! Ben sıfırdan eğitilmiş küçük bir Türkçe ses modeliyim. Bugün bana ne okutmak istersiniz?") $("metin").value = d.metin; for (const i of ["hiz", "perde", "ezgi"]) if (Number.isFinite(d[i])) $(i).value = d[i]; yaz(); secili(); };
+try { geri(JSON.parse(localStorage.getItem("nagme"))); } catch {}
+yaz(); secili();
+
+// --- işçiyi başlat; tarayıcı arka plan işçisine izin vermezse sayfanın içinde çalıştır
+let gonder, basladi = false; const kok = new URL("./", import.meta.url.startsWith("http") ? import.meta.url : document.baseURI).href;
+const icerde = async () => { if (basladi) return; basladi = true; try { const { baslat } = await import("./isci.js"); const al = baslat(m => gelen(m)); gonder = al; al({ tur: "kur", kok }); } catch (e) { hata(e.message); } };
+try {
+  const w = new Worker(new URL("isci.js", kok), { type: "module" }), sure = setTimeout(() => { w.terminate(); icerde(); }, 8000);
+  w.onmessage = e => { if (e.data.tur === "isci") { if (basladi) return; basladi = true; clearTimeout(sure); gonder = m => w.postMessage(m); gonder({ tur: "kur", kok }); } else gelen(e.data); };
+  w.onerror = e => { clearTimeout(sure); if (!basladi) { w.terminate(); icerde(); } else hata(e.message || "arka plan işçisi durdu"); };
+} catch { icerde(); }
+</script></body></html>
