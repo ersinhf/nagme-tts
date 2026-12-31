@@ -46,18 +46,6 @@ Sayı, tarih, saat, para, telefon, birim, oran, Roma rakamı, sık kısaltma ve 
 - **Süzme:** Sesler Whisper ve iki Türkçe harf modeliyle denetlendi, uymayanlar atıldı.
 - **Mimari:** Fikir [tiny-voca](https://github.com/n4ze3m/tiny-voca) (Apache-2.0), FastSpeech 2 ve DDSP'den. Kod baştan yazıldı. Üzerine küçük bir dalga ağı eklendi.
 
-## Ölçümler
-[Open TTS Leaderboard](https://huggingface.co/spaces/hf-audio/open_tts_leaderboard)'un Türkçe setleri, aynı tanıma modeli ve puanlama koduyla **kendimiz** ölçtük. Resmî sonuç değildir.
-
-| Set | Kelime hatası (WER) |
-|---|---|
-| MiniMax | %2,67 |
-| ZTTS2-Mini-clean | %6,57 |
-| Ortalama | %4,62 |
-
-İkinci sette, test cümlelerinde gördüğümüz iki okuma hatası (`ABD`, `2. Dünya Savaşı`) düzeltildikten sonra beş cümle yeniden ölçüldü. Düzeltmeden önceki ortalama %4,70'ti.
-Bu sayılar anlaşılırlığı ölçer, doğallığı değil.
-
 ## Sınırlar
 - Yalnızca Türkçe okur. Yabancı adlar yazıldığı gibi okunur ve sık yanılır.
 - Seyrek sözcüklerde küçük harf kaymaları olur ("röportaj" gibi).
