@@ -4,7 +4,7 @@ Nağme sıfırdan, yapay sesle eğitilmiş küçük bir Türkçe metin okuma mod
 
 *Nağme is a small Turkish text-to-speech model (6.55M parameters, one synthetic female voice, 24 kHz) trained from scratch. It runs on CPU.*
 
-| | |
+| Özellik | Değer |
 |---|---|
 | Parametre | 6,55 milyon |
 | Dosya boyutu | 26 MB |
