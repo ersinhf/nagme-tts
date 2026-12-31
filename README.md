@@ -44,7 +44,7 @@ Sayı, tarih, saat, para, telefon, birim, oran, Roma rakamı, sık kısaltma ve 
 - **Ses:** [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache-2.0) ile üretildi. Ses bir tariften tasarlandı, gerçek bir kişiden kopyalanmadı.
 - **Cümleler:** [Common Voice](https://commonvoice.mozilla.org) Türkçe cümle listesi (CC0) ve kendi yazdığımız sayı, tarih, para şablonları.
 - **Süzme:** Sesler Whisper ve iki Türkçe harf modeliyle denetlendi, uymayanlar atıldı.
-- **Mimari:** Fikir [tiny-voca](https://github.com/n4ze3m/tiny-voca) (Apache-2.0), FastSpeech 2 ve DDSP'den. Kod baştan yazıldı. Üzerine küçük bir dalga ağı eklendi.
+- **Mimari:** Kod baştan yazıldı. Ana modelin üzerine küçük bir dalga ağı eklendi.
 
 ## Sınırlar
 - Yalnızca Türkçe okur. Yabancı adlar yazıldığı gibi okunur ve sık yanılır.
