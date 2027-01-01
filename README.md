@@ -15,12 +15,14 @@ Nağme sıfırdan, yapay sesle eğitilmiş küçük bir Türkçe metin okuma mod
 **[Tarayıcıda deneyin](https://ersinhf.github.io/nagme-tts/)** (ilk açılışta yaklaşık 29 MB indirir, yazdığınız metin cihazınızdan çıkmaz) · [Model (Hugging Face)](https://huggingface.co/ersinhf/nagme-tts)
 
 ## Çalıştırma
-Model dosyası Hugging Face'te: [ersinhf/nagme-tts](https://huggingface.co/ersinhf/nagme-tts). [`nagme-v1.1.pt`](https://huggingface.co/ersinhf/nagme-tts/resolve/main/nagme-v1.1.pt) dosyasını indirip bu klasöre koyun, sonra:
+Bu depoyu indirin, sonra:
 
 ```bash
 pip install -r requirements.txt
-python egitim/seslendir.py --model nagme-v1.1.pt --metin "Merhaba!" --cikti merhaba.wav
+python egitim/seslendir.py --metin "Merhaba!" --cikti merhaba.wav
 ```
+
+Model ilk çalıştırmada [Hugging Face](https://huggingface.co/ersinhf/nagme-tts)'ten iner (26 MB). Elinizdeki bir dosyayı kullanmak için `--model nagme-v1.1.pt` ekleyin.
 
 ## Klasörler
 | Klasör | Ne yapar |
@@ -54,6 +56,17 @@ Sayı, tarih, saat, para, telefon, birim, oran, Roma rakamı, sık kısaltma ve 
 
 ## Kullanım
 Ürettiğiniz sesin yapay olduğunu belirtin. Başkasını taklit etmek, dolandırıcılık ya da yanıltıcı içerik için kullanmayın.
+
+## English
+Nağme is a small Turkish text-to-speech model trained from scratch on synthetic speech.
+
+- **Small:** 6.55M parameters, 26 MB. No GPU needed, and it also runs in the browser.
+- **Voice:** one female voice at 24 kHz. The voice was designed from a text description, not cloned from a real person.
+- **Training data:** 11.86 hours (15,620 sentences) generated with VoxCPM2 (Apache-2.0). Sentences come from the Turkish Common Voice sentence list (CC0) and our own templates.
+- **Text front end:** numbers, dates, times, currency, phone numbers, units and common abbreviations are written out before reading.
+- **Limits:** Turkish only, no emotion control. Foreign names are often mispronounced.
+
+Please label generated audio as AI-generated, and do not use it for impersonation, fraud or misinformation.
 
 ## Lisans
 Apache-2.0.
