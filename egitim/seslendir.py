@@ -5,13 +5,13 @@ import numpy as np, soundfile as sf, torch
 from model import yukle
 from yazi import cumleler, kodla
 
-DEPO = "ersinhf/nagme-tts"
+DEPO = "ersinhf/nagme-turkish-tts"
 
 def indir(depo=DEPO):
     from huggingface_hub import hf_hub_download
     from huggingface_hub.utils import EntryNotFoundError
     try: ad = json.load(open(hf_hub_download(depo, "config.json"), encoding="utf-8"))["model_file"]
-    except EntryNotFoundError: ad = "nagme-v1.1.pt"
+    except EntryNotFoundError: ad = "nagme-v1.0.pt"
     return hf_hub_download(depo, ad)
 
 def oku(m, metin, hiz=1.0, perde=0.0, ezgi=1.0, ara=0.12):

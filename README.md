@@ -12,7 +12,7 @@ Nağme sıfırdan, yapay sesle eğitilmiş küçük bir Türkçe metin okuma mod
 | Eğitim verisi | 11,86 saat, 15.620 cümle |
 | Hız | Tek işlemci çekirdeğinde gerçek zamanın yaklaşık 6 katı (kendi ölçümümüz) |
 
-**[Tarayıcıda deneyin](https://ersinhf.github.io/nagme-tts/)** (ilk açılışta yaklaşık 29 MB indirir, yazdığınız metin cihazınızdan çıkmaz) · [Model (Hugging Face)](https://huggingface.co/ersinhf/nagme-tts)
+**[Tarayıcıda deneyin](https://ersinhf.github.io/nagme-tts/)** (ilk açılışta yaklaşık 29 MB indirir, yazdığınız metin cihazınızdan çıkmaz) · [Model (Hugging Face)](https://huggingface.co/ersinhf/nagme-turkish-tts)
 
 ## Çalıştırma
 Bu depoyu indirin, sonra:
@@ -22,7 +22,7 @@ pip install -r requirements.txt
 python egitim/seslendir.py --metin "Merhaba!" --cikti merhaba.wav
 ```
 
-Model ilk çalıştırmada [Hugging Face](https://huggingface.co/ersinhf/nagme-tts)'ten iner (26 MB). Elinizdeki bir dosyayı kullanmak için `--model nagme-v1.1.pt` ekleyin.
+Model ilk çalıştırmada [Hugging Face](https://huggingface.co/ersinhf/nagme-turkish-tts)'ten iner (26 MB). Elinizdeki bir dosyayı kullanmak için `--model nagme-v1.0.pt` ekleyin.
 
 ## Klasörler
 | Klasör | Ne yapar |
@@ -35,7 +35,7 @@ Model ilk çalıştırmada [Hugging Face](https://huggingface.co/ersinhf/nagme-t
 Cümle seçme ve toplu ses üretme betikleri bu depoda yok, bu yüzden eğitim verisi buradaki kodla baştan üretilemez.
 
 ## Deneme sayfası
-`python sayfa/aktar.py --model nagme-v1.1.pt --cikti onnx/ --yarim`, sonra `bash sayfa/kur_sayfa.sh onnx/ node_modules/onnxruntime-web yayin/` (yolları tam verin, onnxruntime-web 1.22.0).
+`python sayfa/aktar.py --model nagme-v1.0.pt --cikti onnx/ --yarim`, sonra `bash sayfa/kur_sayfa.sh onnx/ node_modules/onnxruntime-web yayin/` (yolları tam verin, onnxruntime-web 1.22.0).
 Metin kuralları iki yerdedir: `hizalama/metin.py` ve `sayfa/dil.js`. Biri değişirse öteki de değişmeli, `sayfa/dil_sina.py` farkı yakalar.
 
 ## Metin kuralları
